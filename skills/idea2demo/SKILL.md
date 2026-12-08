@@ -67,10 +67,10 @@ Work the ticket **frontier**: every ticket whose blockers are merged. Spawn one 
 1. start from the freshly fetched default branch
 2. follow `implement` (give it the SKILL.md path), which runs `tdd` and `code-review`
 3. run the repo's tests, typecheck and linters
-4. push a branch named by the repo's convention and open a PR that closes its ticket
+4. push a branch named by the repo's convention and open a PR that closes its ticket, with its proof of work (see [Proof of work in PRs](#proof-of-work-in-prs))
 5. report the PR URL, the checks run and the review findings
 
-Review each PR yourself: CI green, review findings fixed, acceptance criteria met. Merge it with the repo's merge method, then start the tickets it unblocks. On a conflict, rebase the ticket branch onto the default branch, resolve, rerun the tests and push.
+Review each PR yourself: CI green, review findings fixed, acceptance criteria met, proof of work in its body. Merge it with the repo's merge method, then start the tickets it unblocks. On a conflict, rebase the ticket branch onto the default branch, resolve, rerun the tests and push.
 
 Done when every ticket's PR is merged and its issue closed.
 
@@ -97,3 +97,25 @@ Post the executive summary as a comment on the spec issue, then print it:
 - **State**: parked work, follow-up issues, known gaps
 
 Keep it readable in under a minute.
+
+## Proof of work in PRs
+
+A PR that changes what a user sees shows it in its body under `## Screenshots`, so it can be reviewed without a demo.
+
+| Change | Show |
+|---|---|
+| New or changed screen | Each screen at 1280 and 390 px; light and dark where the page has both |
+| Changed screen | Before (`origin/main`) and after, side by side in a table |
+| Motion (animation, multi-step flow) | A GIF, or key frames in order |
+| New or changed user flow | The user journey, step by step: where the entry point is (zoomed in, in its page context), the empty start state, each main step, the result. The full journey once at 1280 dark; samples of key steps at 390 and in light |
+| Shared code (component, layout, tokens, CSS) | The other screens that use it, unchanged |
+| No visible change | One line: "No UI change" |
+
+- Capture: Playwright scripts, `deviceScaleFactor: 2`, cropped to what changed (`locator.screenshot`); seeded data only.
+- Save captures to the session scratchpad, not the worktree.
+- Before: run `origin/main` from a temporary worktree on its own port.
+- GIF: record with Playwright (`recordVideo`), then `ffmpeg -i in.webm -vf "fps=12,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse" out.gif`.
+- Upload: `scripts/pr-assets.sh <pr-number> <files…>` pushes them to the `pr-assets` branch (never merged) and prints the Markdown to paste.
+- Open every image before posting it.
+- **Never commit screenshots to a code branch.** Proof of work lives in the PR, not in `docs/` (`docs/screenshots/` is git-ignored).
+- Exception: an image the product or a doc actually renders (README GIF, landing showcase, extension icon), and only when the change needs it.
